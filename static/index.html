@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Excel Demo - Interactive Data Explorer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="icon">📊</span>
+                    MCP Excel Explorer
+                </h1>
+                <p class="subtitle">Model Context Protocol Demo - Interactive Excel Data Interface</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-card">
+                    <div class="upload-icon">📁</div>
+                    <h2>Load Excel File from Your Computer</h2>
+                    <p>Select an Excel file (.xlsx or .xls) from your local drive</p>
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="fileInput" accept=".xlsx,.xls">
+                        <p class="upload-hint">Sample file location: c:\Project_Data\mcp_concept_demo\sample_data.xlsx
+                        </p>
+                    </div>
+                    <div class="file-info" id="fileInfo" style="display: none;">
+                        <span class="file-name" id="fileName"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Explorer Section -->
+            <section class="explorer-section" id="explorerSection" style="display: none;">
+                <!-- Sheet Selector -->
+                <div class="sheet-selector-card">
+                    <label for="sheetSelect">Select Sheet:</label>
+                    <select id="sheetSelect" class="sheet-select">
+                        <option value="">Choose a sheet...</option>
+                    </select>
+                    <span class="sheet-info" id="sheetInfo"></span>
+                </div>
+
+                <!-- Action Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="view">📋 View Data</button>
+                    <button class="tab-btn" data-tab="query">🔍 Query</button>
+                    <button class="tab-btn" data-tab="stats">📈 Statistics</button>
+                    <button class="tab-btn" data-tab="aggregate">🔢 Aggregate</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- View Data Tab -->
+                    <div class="tab-panel active" id="viewTab">
+                        <div class="controls">
+                            <label>
+                                Rows to display:
+                                <input type="number" id="limitInput" value="50" min="1" max="1000">
+                            </label>
+                            <button class="btn btn-primary" onclick="loadSheetData()">Load Data</button>
+                        </div>
+                        <div class="data-table-container" id="dataTableContainer">
+                            <p class="placeholder">Select a sheet and click "Load Data" to view</p>
+                        </div>
+                    </div>
+
+                    <!-- Query Tab -->
+                    <div class="tab-panel" id="queryTab">
+                        <div class="query-form">
+                            <div class="form-group">
+                                <label for="filterColumn">Filter Column:</label>
+                                <select id="filterColumn" class="form-control">
+                                    <option value="">Select column...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filterValue">Filter Value:</label>
+                                <input type="text" id="filterValue" class="form-control"
+                                    placeholder="Enter value to search">
+                            </div>
+                            <div class="form-group">
+                                <label for="queryLimit">Limit Results:</label>
+                                <input type="number" id="queryLimit" class="form-control" value="100" min="1">
+                            </div>
+                            <button class="btn btn-primary" onclick="executeQuery()">Execute Query</button>
+                        </div>
+                        <div class="data-table-container" id="queryResultContainer">
+                            <p class="placeholder">Configure filters and execute query</p>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Tab -->
+                    <div class="tab-panel" id="statsTab">
+                        <div class="controls">
+                            <label>
+                                Column (optional):
+                                <select id="statsColumn" class="form-control">
+                                    <option value="">All numeric columns</option>
+                                </select>
+                            </label>
+                            <button class="btn btn-primary" onclick="calculateStatistics()">Calculate</button>
+                        </div>
+                        <div class="stats-container" id="statsContainer">
+                            <p class="placeholder">Click "Calculate" to view statistics</p>
+                        </div>
+                    </div>
+
+                    <!-- Aggregate Tab -->
+                    <div class="tab-panel" id="aggregateTab">
+                        <div class="query-form">
+                            <div class="form-group">
+                                <label for="groupByColumn">Group By:</label>
+                                <select id="groupByColumn" class="form-control">
+                                    <option value="">Select column...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="aggColumn">Aggregate Column:</label>
+                                <select id="aggColumn" class="form-control">
+                                    <option value="">Select column...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="aggFunction">Function:</label>
+                                <select id="aggFunction" class="form-control">
+                                    <option value="sum">Sum</option>
+                                    <option value="mean">Mean</option>
+                                    <option value="count">Count</option>
+                                    <option value="min">Min</option>
+                                    <option value="max">Max</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="executeAggregate()">Aggregate</button>
+                        </div>
+                        <div class="data-table-container" id="aggregateResultContainer">
+                            <p class="placeholder">Configure aggregation and execute</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

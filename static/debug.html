@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Excel Demo - Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #4f46e5;
+        }
+
+        #log {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+        }
+
+        .log-success {
+            color: #10b981;
+        }
+
+        .log-error {
+            color: #ef4444;
+        }
+
+        .log-info {
+            color: #60a5fa;
+        }
+
+        input[type="file"] {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 MCP Excel Demo - Debug Test Page</h1>
+
+    <div class="test-section">
+        <h2>File Upload Test</h2>
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+        <button onclick="testUpload()">Test Upload</button>
+        <button onclick="testAPI()">Test API Connection</button>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Console Log</h2>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        async function testAPI() {
+            log('Testing API connection...', 'info');
+            try {
+                const response = await fetch(`${API_BASE}/sheets`);
+                log(`API Response Status: ${response.status}`, 'info');
+                const data = await response.json();
+                log(`API Response: ${JSON.stringify(data)}`, response.ok ? 'success' : 'error');
+            } catch (error) {
+                log(`API Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testUpload() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                log('No file selected!', 'error');
+                return;
+            }
+
+            log(`Selected file: ${file.name} (${file.size} bytes)`, 'info');
+            log(`File type: ${file.type}`, 'info');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            log('Uploading file...', 'info');
+
+            try {
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                log(`Upload response status: ${response.status}`, 'info');
+
+                const data = await response.json();
+                log(`Response data: ${JSON.stringify(data, null, 2)}`, response.ok ? 'success' : 'error');
+
+                if (data.sheets) {
+                    log(`✓ Sheets found: ${data.sheets.join(', ')}`, 'success');
+                }
+                if (data.error) {
+                    log(`✗ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log(`Upload error: ${error.message}`, 'error');
+                log(`Error stack: ${error.stack}`, 'error');
+            }
+        }
+
+        // Log page load
+        log('Debug page loaded successfully', 'success');
+        log(`API Base URL: ${API_BASE}`, 'info');
+    </script>
+</body>
+
+</html>
